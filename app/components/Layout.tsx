@@ -9,6 +9,8 @@ import type { MouseEvent, KeyboardEvent } from 'react'
 const LINKS = [
   { to: '/#configure', label: 'Configure' },
   { to: '/#self-host', label: 'Self-host' },
+  { to: '/account', label: 'Account' },
+  { to: '/login', label: 'Sign in' },
 ]
 
 export default function Layout() {

@@ -20,22 +20,31 @@ describe('parsePort', () => {
 })
 
 describe('buildCommand', () => {
-  it('builds the HTTPS command', () => {
+  it('builds the guest HTTPS command', () => {
     expect(buildCommand({ host: 'sgp.tunel.live', mode: 'http', webPort: 443, localPort: '8000' })).toBe(
-      'ssh sgp.tunel.live -p 2200 -R 443:localhost:8000',
+      'ssh guest@sgp.tunel.live -p 2200 -R 443:localhost:8000',
     )
   })
 
   it('keeps the HTTP port when selected', () => {
     expect(buildCommand({ host: 'eu.tunel.live', mode: 'http', webPort: 80, localPort: 3000 })).toBe(
-      'ssh eu.tunel.live -p 2200 -R 80:localhost:3000',
+      'ssh guest@eu.tunel.live -p 2200 -R 80:localhost:3000',
     )
   })
 
   it('builds the TCP command inside the supported range', () => {
     expect(buildCommand({ host: 'eu.tunel.live', mode: 'tcp', serverPort: '20443', localPort: '5432' })).toBe(
-      'ssh eu.tunel.live -p 2200 -R 20443:localhost:5432',
+      'ssh guest@eu.tunel.live -p 2200 -R 20443:localhost:5432',
     )
+  })
+
+  it('builds the authenticated command with the account username', () => {
+    expect(
+      buildCommand({ host: 'us.tunel.live', mode: 'http', webPort: 443, localPort: '8000', username: 'abc123' }),
+    ).toBe('ssh abc123@us.tunel.live -p 2200 -R 443:localhost:8000')
+    expect(
+      buildCommand({ host: 'us.tunel.live', mode: 'tcp', serverPort: '20443', localPort: '5432', username: 'abc123' }),
+    ).toBe('ssh abc123@us.tunel.live -p 2200 -R 20443:localhost:5432')
   })
 
   it('returns null instead of emitting an invalid command', () => {
