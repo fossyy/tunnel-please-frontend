@@ -11,17 +11,17 @@ export function parsePort(value: unknown, min = 1, max = 65535): number | null {
 }
 
 /** The SSH command for the selected guest mode, or null while inputs are invalid. */
-export function buildCommand({ host, mode, webPort = 443, serverPort, localPort }: { host: string; mode: string; webPort?: number | string; serverPort?: number | string; localPort: number | string }): string | null {
+export function buildCommand({ host, mode, webPort = 443, serverPort, localPort, username = 'guest' }: { host: string; mode: string; webPort?: number | string; serverPort?: number | string; localPort: number | string; username?: string }): string | null {
   const local = parsePort(localPort)
   if (!host || !local || mode === 'custom') return null
 
   if (mode === 'http') {
-    return `ssh ${host} -p ${SSH_PORT} -R ${webPort}:localhost:${local}`
+    return `ssh ${username}@${host} -p ${SSH_PORT} -R ${webPort}:localhost:${local}`
   }
   if (mode === 'tcp') {
     const remote = parsePort(serverPort, TCP_MIN, TCP_MAX)
     if (!remote) return null
-    return `ssh ${host} -p ${SSH_PORT} -R ${remote}:localhost:${local}`
+    return `ssh ${username}@${host} -p ${SSH_PORT} -R ${remote}:localhost:${local}`
   }
   return null
 }

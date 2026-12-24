@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { buildCommand, parsePort, TCP_MAX, TCP_MIN } from '../lib/command'
+import { getMe } from '../lib/auth'
+import type { Account } from '../lib/auth'
 import { DEFAULT_SERVER, SERVERS } from '../data/servers'
 import { BTN_TERM, CONTAINER, SECTION } from '../lib/ui'
 import LocationMap from './LocationMap'
@@ -65,6 +68,7 @@ async function measure(host: string): Promise<number | null> {
 export default function Configurator() {
   const [serverId, setServerId] = useState(DEFAULT_SERVER)
   const [mode, setMode] = useState('http')
+  const [account, setAccount] = useState<Account | null>(null)
   const [localPort, setLocalPort] = useState('8000')
   const [serverPort, setServerPort] = useState('20443')
 
@@ -82,7 +86,14 @@ export default function Configurator() {
   const [typed, setTyped] = useState(0)
 
   const server = SERVERS.find((item) => item.id === serverId) ?? SERVERS[0]
-  const command = buildCommand({ host: server.host, mode, webPort: 443, serverPort, localPort })
+  const command = buildCommand({
+    host: server.host,
+    mode,
+    webPort: 443,
+    serverPort,
+    localPort,
+    username: account?.sshIdentifier,
+  })
   const validCommand = useRef(command)
 
   useEffect(() => {
@@ -97,6 +108,18 @@ export default function Configurator() {
       : null
 
   useEffect(() => () => clearTimeout(copyTimer.current), [])
+
+  useEffect(() => {
+    let active = true
+    getMe()
+      .then((me) => {
+        if (active) setAccount(me)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Play the session once, when the terminal first comes into view.
   useEffect(() => {
@@ -354,6 +377,23 @@ export default function Configurator() {
                 Run this in your terminal. After connecting, use the public address printed there. Closing the
                 SSH session removes the tunnel.
               </p>
+
+              {account ? (
+                <p className="text-[13px] leading-relaxed text-muted">
+                  Signed in as <span className="font-medium text-ink">{account.name}</span>.{' '}
+                  <Link className="text-action underline underline-offset-4 hover:text-ink" to="/account">
+                    Manage account
+                  </Link>
+                </p>
+              ) : (
+                <p className="text-[13px] leading-relaxed text-muted">
+                  Guest tunnel: 1 active tunnel per IP.{' '}
+                  <Link className="text-action underline underline-offset-4 hover:text-ink" to="/login">
+                    Sign in
+                  </Link>{' '}
+                  to reserve and use up to 3 active slugs and ports.
+                </p>
+              )}
             </div>
           </div>
         </div>
